@@ -24,7 +24,6 @@ jobs:
 
       - name: Extract project
         run: unzip -o CameraVoiceTranslator_Android_Starter.zip
-
       - name: Fix DownloadConditions import
         run: |
           python3 - <<'EOF'
@@ -32,17 +31,24 @@ jobs:
           imp = 'import com.google.mlkit.common.model.DownloadConditions'
           for p in Path('.').rglob('MainActivity.kt'):
               txt = p.read_text(encoding='utf-8', errors='ignore')
+              lines = txt.splitlines()
               if imp not in txt:
-                  lines = txt.splitlines()
+                  out = []
                   inserted = False
-                  for i, line in enumerate(lines):
-                      if line.startswith('import '):
-                          lines.insert(i, imp)
+                  for line in lines:
+                      out.append(line)
+                      if not inserted and line.startswith('package '):
+                          out.append('')
+                          out.append(imp)
                           inserted = True
-                          break
                   if not inserted:
-                      lines.insert(0, imp)
-                  p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+                      out = [imp] + out
+                  p.write_text('\n'.join(out) + '\n', encoding='utf-8')
+              print('---', p)
+              print('\n'.join(p.read_text(encoding='utf-8', errors='ignore').splitlines()[:35]))
+          for g in Path('.').rglob('build.gradle.kts'):
+              print('===', g)
+              print(g.read_text(encoding='utf-8', errors='ignore'))
           EOF
 
       - name: Build APK
