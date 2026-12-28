@@ -28,18 +28,15 @@ jobs:
         run: |
           python3 - <<'EOF'
           from pathlib import Path
-          bad = 'import com.google.mlkit.common.model.DownloadConditions'
           for p in Path('.').rglob('MainActivity.kt'):
               lines = p.read_text(encoding='utf-8', errors='ignore').splitlines()
-              lines = [l for l in lines if l.strip() != bad]
-              p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+              print('=== IMPORTS:', p)
               for i, l in enumerate(lines, 1):
-                  if 'addOnSuccessListener' in l or 'downloadModelIfNeeded' in l:
-                      start = max(1, i - 5)
-                      end = min(len(lines), i + 5)
-                      print(f'=== {p}:{i} ===')
-                      for n in range(start, end + 1):
-                          print(f'{n}: {lines[n - 1]}')
+                  if 'import ' in l and 'DownloadConditions' in l:
+                      print(f'{i}: {l}')
+              print('=== AROUND 196 ===')
+              for i in range(max(1, 188), min(len(lines), 206) + 1):
+                  print(f'{i}: {lines[i - 1]}')
           EOF
 
       - name: Build APK
