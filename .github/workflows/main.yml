@@ -19,7 +19,8 @@ jobs:
           java-version: '17'
 
       - name: Build Android APK
-      
+      - with: setup-android
+        
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
