@@ -17,9 +17,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Build Android APK
-      - with: setup-android
         
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -27,7 +24,7 @@ jobs:
           gradle-version: '8.13'
 
       - name: Extract project
-        run: unzip CameraVoiceTranslator_Android_Starter.zip
+        run: -0 unzip CameraVoiceTranslator_Android_Starter.zip
 
       - name: Build APK
         run: gradle -p CameraVoiceTranslator app:assembleDebug
