@@ -25,6 +25,22 @@ jobs:
 
       - name: Extract project
         run: unzip -o CameraVoiceTranslator_Android_Starter.zip
+              - name: Fix DownloadConditions import
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          for p in Path('.').rglob('MainActivity.kt'):
+              txt = p.read_text(encoding='utf-8', errors='ignore')
+              imp = 'import com.google.mlkit.common.model.DownloadConditions'
+              if imp not in txt:
+                  if 'package ' in txt:
+                      txt = txt.replace('package ' + txt.split('package ', 1)[1].splitlines()[0] + '\n',
+                                        'package ' + txt.split('package ', 1)[1].splitlines()[0] + '\n\n' + imp + '\n', 1)
+                  else:
+                      txt = imp + '\n' + txt
+                  p.write_text(txt, encoding='utf-8')
+          EOF
+
 
       - name: Build APK
         run: gradle -p CameraVoiceTranslator app:assembleDebug
