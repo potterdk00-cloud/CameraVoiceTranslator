@@ -24,7 +24,7 @@ jobs:
           gradle-version: '8.13'
 
       - name: Extract project
-        run: -0 unzip CameraVoiceTranslator_Android_Starter.zip
+        run: unzip -o CameraVoiceTranslator_Android_Starter.zip
 
       - name: Build APK
         run: gradle -p CameraVoiceTranslator app:assembleDebug
