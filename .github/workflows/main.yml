@@ -30,13 +30,10 @@ jobs:
           from pathlib import Path
           for p in Path('.').rglob('MainActivity.kt'):
               lines = p.read_text(encoding='utf-8', errors='ignore').splitlines()
-              print('=== IMPORTS:', p)
+              print('=== FILE:', p, 'LINES:', len(lines))
               for i, l in enumerate(lines, 1):
-                  if 'import ' in l and 'DownloadConditions' in l:
+                  if 'DownloadConditions' in l or i <= 35 or (190 <= i <= 205):
                       print(f'{i}: {l}')
-              print('=== AROUND 196 ===')
-              for i in range(max(1, 188), min(len(lines), 206) + 1):
-                  print(f'{i}: {lines[i - 1]}')
           EOF
 
       - name: Build APK
