@@ -28,29 +28,18 @@ jobs:
         run: |
           python3 - <<'EOF'
           from pathlib import Path
-          target_imp = 'import com.google.mlkit.common.model.DownloadConditions'
+          bad = 'import com.google.mlkit.common.model.DownloadConditions'
           for p in Path('.').rglob('MainActivity.kt'):
-              txt = p.read_text(encoding='utf-8', errors='ignore')
-              lines = txt.splitlines()
-              lines = [l for l in lines if 'DownloadConditions' not in l or l.strip().startswith('import ')]
-              if target_imp not in lines:
-                  out = []
-                  inserted = False
-                  for l in lines:
-                      out.append(l)
-                      if not inserted and l.startswith('package '):
-                          out.extend(['', target_imp])
-                          inserted = True
-                  if not inserted:
-                      out = [target_imp] + out
-                  lines = out
+              lines = p.read_text(encoding='utf-8', errors='ignore').splitlines()
+              lines = [l for l in lines if l.strip() != bad]
               p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
-              print('=== FILE:', p)
-              for idx, l in enumerate(lines[:35], 1):
-                  print(f'{idx}: {l}')
-          for g in Path('.').rglob('build.gradle.kts'):
-              print('=== GRADLE:', g)
-              print(g.read_text(encoding='utf-8', errors='ignore'))
+              for i, l in enumerate(lines, 1):
+                  if 'addOnSuccessListener' in l or 'downloadModelIfNeeded' in l:
+                      start = max(1, i - 5)
+                      end = min(len(lines), i + 5)
+                      print(f'=== {p}:{i} ===')
+                      for n in range(start, end + 1):
+                          print(f'{n}: {lines[n - 1]}')
           EOF
 
       - name: Build APK
