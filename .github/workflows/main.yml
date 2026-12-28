@@ -1,0 +1,1 @@
+CameraVoiceTranslator_Android_Starter.zip และรัน gradle -p CameraVoiceTranslator app:assembleDebug
