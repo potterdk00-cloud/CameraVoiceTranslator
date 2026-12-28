@@ -26,15 +26,10 @@ jobs:
         run: unzip -o CameraVoiceTranslator_Android_Starter.zip
       - name: Fix DownloadConditions import
         run: |
-          python3 - <<'EOF'
-          from pathlib import Path
-          for p in Path('.').rglob('MainActivity.kt'):
-              lines = p.read_text(encoding='utf-8', errors='ignore').splitlines()
-              print('=== FILE:', p, 'LINES:', len(lines))
-              for i, l in enumerate(lines, 1):
-                  if 'DownloadConditions' in l or i <= 35 or (190 <= i <= 205):
-                      print(f'{i}: {l}')
-          EOF
+          find . -name MainActivity.kt -exec sed -i \
+            -e '/^import .*\.DownloadConditions[[:space:]]*$/d' \
+            -e '/^package /a import com.google.mlkit.common.model.DownloadConditions' \
+            {} +
 
       - name: Build APK
         run: gradle -p CameraVoiceTranslator app:assembleDebug
