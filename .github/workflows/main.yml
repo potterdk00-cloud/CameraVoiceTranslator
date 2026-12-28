@@ -28,26 +28,28 @@ jobs:
         run: |
           python3 - <<'EOF'
           from pathlib import Path
-          imp = 'import com.google.mlkit.common.model.DownloadConditions'
+          target_imp = 'import com.google.mlkit.common.model.DownloadConditions'
           for p in Path('.').rglob('MainActivity.kt'):
               txt = p.read_text(encoding='utf-8', errors='ignore')
               lines = txt.splitlines()
-              if imp not in txt:
+              lines = [l for l in lines if 'DownloadConditions' not in l or l.strip().startswith('import ')]
+              if target_imp not in lines:
                   out = []
                   inserted = False
-                  for line in lines:
-                      out.append(line)
-                      if not inserted and line.startswith('package '):
-                          out.append('')
-                          out.append(imp)
+                  for l in lines:
+                      out.append(l)
+                      if not inserted and l.startswith('package '):
+                          out.extend(['', target_imp])
                           inserted = True
                   if not inserted:
-                      out = [imp] + out
-                  p.write_text('\n'.join(out) + '\n', encoding='utf-8')
-              print('---', p)
-              print('\n'.join(p.read_text(encoding='utf-8', errors='ignore').splitlines()[:35]))
+                      out = [target_imp] + out
+                  lines = out
+              p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+              print('=== FILE:', p)
+              for idx, l in enumerate(lines[:35], 1):
+                  print(f'{idx}: {l}')
           for g in Path('.').rglob('build.gradle.kts'):
-              print('===', g)
+              print('=== GRADLE:', g)
               print(g.read_text(encoding='utf-8', errors='ignore'))
           EOF
 
